@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1
+
+- Updated for patch 12.1.7.
+
 ## 0.8.0
 
 - **Favourites**: star up to four buttons in the Buttons tab and they show beside the launcher,

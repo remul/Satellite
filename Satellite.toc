@@ -1,8 +1,8 @@
-## Interface: 120105, 16001
+## Interface: 120107, 16001
 ## Title: Satellite
 ## Notes: Gathers the minimap buttons of your addons into one launcher.
 ## Author: Remul
-## Version: 0.8.0
+## Version: 0.8.1
 ## SavedVariables: SatelliteDB
 ## SavedVariablesPerCharacter: SatelliteCharacterDB
 ## IconTexture: Interface\AddOns\Satellite\Media\Icon
