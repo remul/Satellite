@@ -62,6 +62,6 @@ features, never for a version.
 ## Before release on more sites
 
 - Screenshots for CurseForge: the minimap button with its menu open, the compass arrow, the side
-  bar, the settings panel, and the image symbols.
+  bar, and the image symbols (the settings panel is done).
 - Native speakers to check the translations.
 - Wago and WoWInterface.
