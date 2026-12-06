@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+- **Escape closes the menu**, and the settings beside it, like Blizzard's windows.
+- **An empty menu says so**: "No buttons found yet." or, when all are hidden, favourites or left
+  out by the settings, "No buttons in the menu.", with a reminder that a right-click opens the
+  settings.
+- **Buttons that show up later**: opening the menu looks again for hand-made minimap buttons, so
+  one an addon shows after a while comes in without waiting for another addon to load.
+- **Tooltips clear of the menu**: a menu button's tooltip shows above the menu (below it at the
+  top of the screen), level with the button, so it no longer covers the other buttons.
+- **Renaming**: a click elsewhere keeps the new name, as Enter does; Escape still keeps the old
+  one.
+- **Lighter**: Satellite does less work when buttons change, most of all while the menu is closed
+  or the settings are open.
+- Fixed: a click beside a favourite could open Plumber's Expansion Summary (an invisible part of
+  its button reached out of it).
+- Fixed: the order, names, favourites and hidden state of addons that make their button late (loaded
+  on demand) were forgotten after 30 days.
+- Fixed: after "Reset all settings", renamed buttons kept their names until a reload.
+- Fixed: two addon compartment entries with the same name could swap their settings.
+
 ## 0.8.1
 
 - Updated for patch 12.1.7.

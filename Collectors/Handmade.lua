@@ -13,10 +13,11 @@ ns.Handmade = Handmade
 local LDB = LibStub("LibDataBroker-1.1")
 
 -- What the addon can't do with its frame while Satellite has it: move it (back to the minimap,
--- or along its ring when dragged), put it in another layer, or show it.
+-- or along its ring when dragged), put it in another layer, show it, or let its children reach
+-- out of it (see Take).
 local LOCKED_METHODS = {
     "SetParent", "ClearAllPoints", "SetPoint", "SetAllPoints", "StartMoving",
-    "SetFrameStrata", "SetFrameLevel", "SetAlpha",
+    "SetFrameStrata", "SetFrameLevel", "SetAlpha", "SetClipsChildren",
 }
 local function DoNothing() end
 
@@ -42,7 +43,7 @@ local hiddenParent = CreateFrame("Frame")
 hiddenParent:Hide()
 
 -- [frame] = what Satellite changed on it, to put back: { methods, own, parent, points, strata,
--- level, alpha, insets }, its button's key, and the menu button it's over now (menuButton).
+-- level, alpha, insets, clips }, its button's key, and the menu button it's over now (menuButton).
 local taken = {}
 -- [frame] = the texture that shows its icon (false: none found).
 local iconTextures = {}
@@ -168,6 +169,7 @@ local function Take(button)
         level = frame:GetFrameLevel(),
         alpha = frame:GetAlpha(),
         insets = { frame:GetHitRectInsets() },
+        clips = frame:DoesClipChildren(),
     }
     for index = 1, frame:GetNumPoints() do
         state.points[index] = { frame:GetPoint(index) }
@@ -179,6 +181,10 @@ local function Take(button)
     end
     taken[frame] = state
     methods.SetAlpha(frame, 0)
+    -- Its children are invisible with it, but still take the mouse: one bigger than the button
+    -- (Plumber's alert, about 240 pixels wide) would take clicks beside it. Clipped, only what's
+    -- inside the button takes them.
+    methods.SetClipsChildren(frame, true)
     Place(frame, state, ns.LauncherButton.GetFrame(button.key))
     ns:Debug("Took", button.key)
 end
@@ -201,6 +207,7 @@ local function Release(frame)
     methods.SetFrameStrata(frame, state.strata)
     methods.SetFrameLevel(frame, state.level)
     methods.SetAlpha(frame, state.alpha)
+    methods.SetClipsChildren(frame, state.clips)
     frame:SetHitRectInsets(unpack(state.insets))
     ns:Debug("Let go of", frame:GetName())
 end
@@ -336,11 +343,14 @@ function Handmade.Watch(button)
     hooksecurefunc(frame, "SetShown", OnShownChanged)
     local icon = GetIconTexture(frame)
     if icon then
-        local look = Handmade.GetIconLook(button)
+        -- Compared as they are, not as a look string (see GetIconLook): some addons set them
+        -- every frame.
+        local art, r, g, b = icon:GetAtlas() or icon:GetTexture(), icon:GetVertexColor()
         local function OnIconChanged()
-            local newLook = Handmade.GetIconLook(button)
-            if newLook ~= look then
-                look = newLook
+            local newArt = icon:GetAtlas() or icon:GetTexture()
+            local newR, newG, newB = icon:GetVertexColor()
+            if newArt ~= art or newR ~= r or newG ~= g or newB ~= b then
+                art, r, g, b = newArt, newR, newG, newB
                 ns.LauncherButton.RefreshIcon(key)
                 ns.Alert.Check(key)
             end

@@ -95,17 +95,27 @@ function Theme.GetQuietClassColor()
     return QUIET_CLASS_COLORS[classFile] or Theme.GOLD
 end
 
+-- The border colour and its lighter version, for the setting they were made for: made again only
+-- when it changes (the player's class doesn't). Shared; callers don't change them.
+local accentSetting, accentColor, accentHoverColor
+
+local function Lighter(value)
+    return value + (1 - value) * ACCENT_HOVER_SHARE
+end
+
 -- The border colour, and the same lighter, for while it's hovered.
 function Theme.GetAccentColors()
-    local color = ACCENTS[ns.db.borderColor] or Theme.GOLD
-    if ns.db.borderColor == "class" then
-        color = Theme.GetQuietClassColor()
+    local setting = ns.db.borderColor
+    if setting ~= accentSetting then
+        local color = ACCENTS[setting] or Theme.GOLD
+        if setting == "class" then
+            color = Theme.GetQuietClassColor()
+        end
+        local r, g, b = color:GetRGB()
+        accentSetting, accentColor = setting, color
+        accentHoverColor = CreateColor(Lighter(r), Lighter(g), Lighter(b), 1)
     end
-    local r, g, b = color:GetRGB()
-    local function Lighter(value)
-        return value + (1 - value) * ACCENT_HOVER_SHARE
-    end
-    return color, CreateColor(Lighter(r), Lighter(g), Lighter(b), 1)
+    return accentColor, accentHoverColor
 end
 
 -- A round button on frame, with a dark outline and a gold border that keeps its thickness at any

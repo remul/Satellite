@@ -259,7 +259,8 @@ StaticPopupDialogs.SATELLITE_CHARACTER_SETTINGS = {
 function ns.ResetSettings()
     wipe(ns.db)
     ApplyDefaults(ns.db, DEFAULTS)
-    ns.Buttons.NotifyChanged()
+    -- The buttons show their own names again.
+    ns.Buttons.ApplyNames()
     ns.Launcher.Refresh()
     ns:Print(L["All settings are back to their defaults."])
 end

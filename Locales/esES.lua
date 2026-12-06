@@ -127,6 +127,7 @@ local strings = {
     ["Click to take it out of the favorites."] = "Haz clic para quitarlo de favoritos.",
     ["You can have up to %d favorites."] = "Puedes tener hasta %d favoritos.",
     ["Click a star to make a button a favorite: it shows beside the launcher."] = "Haz clic en una estrella para hacer favorito un botón: se muestra junto al lanzador.",
+    ["No buttons in the menu."] = "No hay botones en el menú.",
 }
 
 ns.RegisterLocale("esES", strings)

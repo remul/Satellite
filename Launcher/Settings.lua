@@ -376,8 +376,10 @@ local function ShowFavoriteToggleTooltip(button)
     GameTooltip:Show()
 end
 
--- Renaming a row's button: an edit box in place of its name, made the first time. Enter keeps the
--- new name, Escape the old one; an empty name gives the button its own back.
+-- Renaming a row's button: an edit box in place of its name, made the first time. Enter or a click
+-- elsewhere keeps the new name, Escape the old one; an empty name gives the button its own back.
+-- The name goes to the button being renamed (the edit box's key), also when the row is reused
+-- for another button meanwhile (see RowMixin:Init).
 local function StartRename(row)
     if not row.nameEdit then
         local edit = CreateFrame("EditBox", nil, row, "InputBoxTemplate")
@@ -387,22 +389,27 @@ local function StartRename(row)
         edit:SetPoint("LEFT", row.name, "LEFT", 4, 0)
         edit:SetPoint("RIGHT", row.name, "RIGHT", 0, 0)
         edit:SetScript("OnEnterPressed", function(self)
-            local key = row.key
             self:ClearFocus()
-            ns.Buttons.SetName(key, self:GetText())
         end)
         edit:SetScript("OnEscapePressed", function(self)
+            self.isCancelled = true
             self:ClearFocus()
         end)
         edit:SetScript("OnEditFocusLost", function(self)
             self:Hide()
             row.name:Show()
+            local text = self:GetText()
+            if not self.isCancelled and text ~= self.oldText then
+                ns.Buttons.SetName(self.key, text)
+            end
         end)
         row.nameEdit = edit
     end
     FixPlace()
+    local edit = row.nameEdit
+    edit.key, edit.oldText, edit.isCancelled = row.key, row.name:GetText(), false
     row.name:Hide()
-    row.nameEdit:SetText(row.name:GetText())
+    row.nameEdit:SetText(edit.oldText)
     row.nameEdit:Show()
     row.nameEdit:SetFocus()
     row.nameEdit:HighlightText()
@@ -495,8 +502,9 @@ function RowMixin:Init(data)
     self.check:SetChecked(isShown)
     ns.LauncherButton.SetIconTexture(self.icon, button)
     self.icon:SetDesaturated(not isShown)
-    -- A reused row may still be renaming another button.
-    if self.nameEdit and self.nameEdit:IsShown() then
+    -- A reused row may still be renaming another button: that one keeps the name typed so far.
+    -- Filled again for the same button (the list changed while renaming), it goes on.
+    if self.nameEdit and self.nameEdit:IsShown() and self.nameEdit.key ~= button.key then
         self.nameEdit:ClearFocus()
     end
     self.name:SetText(button.label)
@@ -999,6 +1007,22 @@ local function MeasureColumns(columns, spacing)
     return height - spacing + PADDING
 end
 
+-- Which rows the tabs show, and the style (its help line's height changes with it), as a string:
+-- the panel's height is measured again only when this changed (see UpdatePanel), not after every
+-- change of the buttons.
+local measuredLayout
+local function GetLayoutKey(launcherColumns, behaviorColumns)
+    local parts = { ns.db.style }
+    for _, columns in ipairs({ launcherColumns, behaviorColumns }) do
+        for _, column in ipairs(columns) do
+            for _, entry in ipairs(column) do
+                parts[#parts + 1] = entry[2] and "1" or "0"
+            end
+        end
+    end
+    return table.concat(parts)
+end
+
 -- Shows the current tab: the rows that apply to the current style, or the list of buttons. The
 -- panel is as tall as its tallest tab, so it doesn't move when switching tabs (near the screen's
 -- edge it's kept on the screen, which would move it with every change of height).
@@ -1009,9 +1033,14 @@ local function UpdatePanel()
     for _, row in pairs(panel.rows) do
         row:Hide()
     end
-    panel:SetHeight(math.max(GetContentTop() + page:GetHeight() + PADDING,
-        MeasureColumns(GetColumns("launcher"), TAB_ROW_SPACING.launcher),
-        MeasureColumns(GetColumns("behavior"), TAB_ROW_SPACING.behavior)))
+    local launcherColumns, behaviorColumns = GetColumns("launcher"), GetColumns("behavior")
+    local layoutKey = GetLayoutKey(launcherColumns, behaviorColumns)
+    if layoutKey ~= measuredLayout then
+        measuredLayout = layoutKey
+        panel:SetHeight(math.max(GetContentTop() + page:GetHeight() + PADDING,
+            MeasureColumns(launcherColumns, TAB_ROW_SPACING.launcher),
+            MeasureColumns(behaviorColumns, TAB_ROW_SPACING.behavior)))
+    end
     if currentTab == "buttons" then
         page:ClearAllPoints()
         page:SetPoint("TOPLEFT", PADDING, -GetContentTop())
@@ -1021,7 +1050,7 @@ local function UpdatePanel()
     end
     -- Columns with nothing to show for this style are left out; the others move left.
     local left = PADDING
-    for _, column in ipairs(GetColumns(currentTab)) do
+    for _, column in ipairs(currentTab == "behavior" and behaviorColumns or launcherColumns) do
         local hasRows = false
         for _, entry in ipairs(column) do
             hasRows = hasRows or entry[2]

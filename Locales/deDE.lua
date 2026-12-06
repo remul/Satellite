@@ -127,4 +127,5 @@ ns.RegisterLocale("deDE", {
     ["Click to take it out of the favorites."] = "Klicken, um ihn aus den Favoriten zu nehmen.",
     ["You can have up to %d favorites."] = "Du kannst bis zu %d Favoriten haben.",
     ["Click a star to make a button a favorite: it shows beside the launcher."] = "Klicke auf einen Stern, um einen Button zum Favoriten zu machen: Er erscheint neben dem Starter.",
+    ["No buttons in the menu."] = "Keine Buttons im Menü.",
 })

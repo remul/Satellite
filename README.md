@@ -42,7 +42,7 @@ open). The menu stays open while you change things, so you see them at once.
   Blizzard's expansion button.
 - **Behavior** tab:
   - Open the menu on mouseover. It closes when you click anywhere else, or instead a moment
-    after the mouse leaves it; and after you click a button (on at first; after a right-click
+    after the mouse leaves it; when you press Escape; and after you click a button (on at first; after a right-click
     only if the addon opened no dropdown). For the circle and square, which way it opens:
     toward the middle of the screen, left, right, up or down.
   - A dot on the launcher when an addon changes its icon to show something new (BugSack's bug

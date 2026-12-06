@@ -192,6 +192,8 @@ local function AnchorTooltip(owner)
     GameTooltip:SetPoint(vertical .. horizontal, owner, ownerPoint,
         isLeft and -TOOLTIP_GAP or TOOLTIP_GAP, isAbove and TOOLTIP_GAP or -TOOLTIP_GAP)
 end
+-- Also for the favorites beside the launcher (see LauncherButton).
+Launcher.AnchorTooltip = AnchorTooltip
 
 -- Only while the menu is closed: open, the tooltip would cover it, and the menu shows what it is.
 local function ShowTooltip(owner)

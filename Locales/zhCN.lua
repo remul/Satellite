@@ -127,4 +127,5 @@ ns.RegisterLocale("zhCN", {
     ["Click to take it out of the favorites."] = "点击取消收藏。",
     ["You can have up to %d favorites."] = "最多可以有%d个收藏。",
     ["Click a star to make a button a favorite: it shows beside the launcher."] = "点击星标可将按钮设为收藏：它会显示在启动器旁。",
+    ["No buttons in the menu."] = "菜单中没有按钮。",
 })

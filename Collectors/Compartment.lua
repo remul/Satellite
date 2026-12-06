@@ -99,7 +99,9 @@ local function Sync()
     local tocAddons = GetTocAddons()
     local libDBIconEntries = GetLibDBIconEntries()
     local brokerNames = GetBrokerNames()
-    local seen = {}
+    -- The entries to collect, each with its key from its addon or text, and how many have each
+    -- key: [key] = count.
+    local found, keyCounts = {}, {}
     for _, entry in ipairs(AddonCompartmentFrame.registeredAddons) do
         local tocAddon = tocAddons[entry.text]
         local label = PlainText(entry.text)
@@ -109,21 +111,31 @@ local function Sync()
             or brokerNames[GetIconFolder(entry.icon) or ""]
         if not libDBIconEntries[entry] and not inBroker and tocAddon ~= addonName then
             local key = "comp:" .. (tocAddon or label)
-            -- Two entries with the same text keep apart.
-            local base, number = key, 1
-            while seen[key] do
-                number = number + 1
-                key = base .. "#" .. number
-            end
-            seen[key] = true
-            ns.Buttons.Add({
-                key = key,
-                source = "comp",
-                name = tocAddon or label,
-                label = label ~= "" and label or key,
-                entry = entry,
-            })
+            found[#found + 1] = { key = key, name = tocAddon or label, label = label, entry = entry }
+            keyCounts[key] = (keyCounts[key] or 0) + 1
         end
+    end
+    local seen = {}
+    for _, item in ipairs(found) do
+        local key = item.key
+        -- Entries with the same text keep apart by their icon, whichever registered first, so each
+        -- keeps its settings; by a number only where the icon is the same too.
+        if keyCounts[key] > 1 then
+            key = key .. "@" .. tostring(item.entry.icon)
+        end
+        local base, number = key, 1
+        while seen[key] do
+            number = number + 1
+            key = base .. "#" .. number
+        end
+        seen[key] = true
+        ns.Buttons.Add({
+            key = key,
+            source = "comp",
+            name = item.name,
+            label = item.label ~= "" and item.label or key,
+            entry = item.entry,
+        })
     end
     for key in pairs(collected) do
         if not seen[key] then

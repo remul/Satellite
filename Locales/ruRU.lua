@@ -127,4 +127,5 @@ ns.RegisterLocale("ruRU", {
     ["Click to take it out of the favorites."] = "Нажмите, чтобы убрать из избранного.",
     ["You can have up to %d favorites."] = "В избранном может быть до %d кнопок.",
     ["Click a star to make a button a favorite: it shows beside the launcher."] = "Нажмите на звёздочку, чтобы добавить кнопку в избранное: она появится рядом с кнопкой запуска.",
+    ["No buttons in the menu."] = "В меню нет кнопок.",
 })

@@ -127,4 +127,5 @@ ns.RegisterLocale("koKR", {
     ["Click to take it out of the favorites."] = "클릭하여 즐겨찾기에서 제거.",
     ["You can have up to %d favorites."] = "즐겨찾기는 최대 %d개까지 가능합니다.",
     ["Click a star to make a button a favorite: it shows beside the launcher."] = "별을 클릭하면 버튼을 즐겨찾기로 지정합니다: 실행기 옆에 표시됩니다.",
+    ["No buttons in the menu."] = "메뉴에 버튼이 없습니다.",
 })

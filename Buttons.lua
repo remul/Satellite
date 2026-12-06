@@ -68,6 +68,8 @@ end
 -- Adds button, or replaces the one with the same key. Returns true if it's new. Nothing changes
 -- (and no one is told) if the same button is already there.
 function Buttons.Add(button)
+    -- Seen now, also when its addon made it long after login (see Prune).
+    ns.db.buttonsSeen[button.key] = time()
     local old = buttons[button.key]
     button.ownLabel = button.label
     ApplyName(button)
@@ -97,12 +99,14 @@ function Buttons.Get(key)
 end
 
 -- A collector found a new name for button (see Handmade): its own label, kept behind the
--- player's.
+-- player's. Called while the listeners hear of a change (Handmade's comes before the launcher's),
+-- so it only counts as a change, for what's kept until the next one (see GetCandidates).
 function Buttons.SetOwnLabel(button, label)
     if label ~= button.ownLabel then
         button.ownLabel = label
         ApplyName(button)
         sorted = nil
+        changeCount = changeCount + 1
     end
 end
 
@@ -118,6 +122,16 @@ function Buttons.SetName(key, name)
         ApplyName(button)
         sorted = nil
     end
+    Buttons.NotifyChanged()
+end
+
+-- Takes the player's names again for every button, after they were all reset (see
+-- ns.ResetSettings).
+function Buttons.ApplyNames()
+    for _, button in pairs(buttons) do
+        ApplyName(button)
+    end
+    sorted = nil
     Buttons.NotifyChanged()
 end
 
@@ -163,8 +177,18 @@ end
 -- ns.db.hiddenButtons: [key] = true for the buttons the player took out of the menu (false for
 -- one hidden by default that they put in, see IsHidden).
 
--- The buttons that can be in the menu, hidden ones too, in the player's order.
+-- The lists below, made again only after a change (see GetChangeCount): everything they depend on
+-- (buttons, order, hidden ones, names, the settings for which buttons show, a hand-made button
+-- shown or hidden, a new LibDBIcon button) calls NotifyChanged.
+local candidates, candidatesChangeCount
+local menuButtons, menuButtonsChangeCount
+
+-- The buttons that can be in the menu, hidden ones too, in the player's order. The list is
+-- shared; callers don't change it.
 function Buttons.GetCandidates()
+    if candidatesChangeCount == changeCount then
+        return candidates
+    end
     local orderIndex = {}
     for index, key in ipairs(ns.db.buttonOrder) do
         orderIndex[key] = index
@@ -185,17 +209,22 @@ function Buttons.GetCandidates()
         end
         return nameIndex[a] < nameIndex[b]
     end)
+    candidates, candidatesChangeCount = list, changeCount
     return list
 end
 
--- The buttons the menu shows, in order.
+-- The buttons the menu shows, in order. The list is shared; callers don't change it.
 function Buttons.GetLauncherButtons()
+    if menuButtonsChangeCount == changeCount then
+        return menuButtons
+    end
     local list = {}
     for _, button in ipairs(Buttons.GetCandidates()) do
         if not Buttons.IsHidden(button.key) then
             list[#list + 1] = button
         end
     end
+    menuButtons, menuButtonsChangeCount = list, changeCount
     return list
 end
 
@@ -329,7 +358,8 @@ end
 -- Saved keys of removed addons ------------------------------------------------------------------
 -- The order, hidden buttons, names and favorites are kept by key, also while an addon is turned
 -- off or not loaded yet (it may come back). Keys whose button hasn't been there for PRUNE_DAYS are
--- taken out.
+-- taken out. A button counts as there whenever it's added (see Add), so one an addon makes late
+-- (loaded on demand, or shown after a while) is kept too.
 
 -- Checked this long after login, once addons have made their buttons.
 local PRUNE_DELAY = 20
@@ -338,9 +368,6 @@ local PRUNE_DAYS = 30
 function Buttons.Prune()
     local now = time()
     local seen = ns.db.buttonsSeen
-    for key in pairs(buttons) do
-        seen[key] = now
-    end
     local isSaved = {}
     for _, key in ipairs(ns.db.buttonOrder) do
         isSaved[key] = true
@@ -359,7 +386,7 @@ function Buttons.Prune()
     end
     local isGone = {}
     for key in pairs(isSaved) do
-        -- Saved before Satellite kept track: counted from now.
+        -- Saved without a time yet: counted from now.
         seen[key] = seen[key] or now
         if now - seen[key] > PRUNE_DAYS * 24 * 60 * 60 then
             isGone[key] = true

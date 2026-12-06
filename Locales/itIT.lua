@@ -127,4 +127,5 @@ ns.RegisterLocale("itIT", {
     ["Click to take it out of the favorites."] = "Clicca per toglierlo dai preferiti.",
     ["You can have up to %d favorites."] = "Puoi avere fino a %d preferiti.",
     ["Click a star to make a button a favorite: it shows beside the launcher."] = "Clicca su una stella per rendere un pulsante preferito: appare accanto all'avviatore.",
+    ["No buttons in the menu."] = "Nessun pulsante nel menu.",
 })

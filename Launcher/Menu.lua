@@ -29,6 +29,8 @@ local NAMED_COLUMN_SPACING = 14
 local MAX_NAMED_ROWS = 8
 local NAME_ROW_HEIGHT, NAME_ROW_SPACING = 20, 2
 local MAX_NAME_ROWS = 12
+-- Without buttons, the space between the line saying so and the one saying what to do.
+local EMPTY_LINE_GAP = 4
 
 local OPEN_TIME, CLOSE_TIME = 0.28, 0.2
 -- How far it slides while it fades in.
@@ -36,7 +38,19 @@ local SLIDE_DISTANCE = 14
 -- Seconds between one column of buttons appearing and the next.
 local STAGGER = 0.03
 
-local holder, panel
+-- The panel and what Setup draws on it.
+---@class SatelliteMenuPanel : Frame
+---@field fill Texture
+---@field border Texture
+---@field emptyText FontString
+---@field emptyHint FontString
+
+local holder
+---@type SatelliteMenuPanel
+local panel
+-- Escape closes the open menu, as it closes Blizzard's windows: a frame without looks, in
+-- UISpecialFrames, shown while the menu is open; Escape hides it (see Setup).
+local escapeCatcher
 -- The shown buttons' frames, in order (see LauncherButton).
 local shownFrames = {}
 
@@ -97,8 +111,29 @@ local function MeasureLabels(buttons, isNameOnly)
     return width
 end
 
+-- Without buttons: a line saying so (none found at all, or none the menu shows: hidden, beside the
+-- launcher, or left out by the settings) and one saying where the settings are, the menu as big
+-- as they need.
+local function UpdateEmptySize()
+    local L = ns.L
+    panel.emptyText:SetText(#ns.Buttons.GetAll() == 0 and L["No buttons found yet."]
+        or L["No buttons in the menu."])
+    local width = math.max(panel.emptyText:GetUnboundedStringWidth(), panel.emptyHint:GetUnboundedStringWidth())
+    local height = panel.emptyText:GetStringHeight() + EMPTY_LINE_GAP + panel.emptyHint:GetStringHeight()
+    layout.columns, layout.rows, layout.isByColumn = 1, 1, false
+    layout.width = math.ceil(width) + 2 * PADDING
+    layout.height = math.ceil(height) + 2 * PADDING
+    panel:SetSize(layout.width, layout.height)
+end
+
 local function UpdateSize(buttons)
     local count = #buttons
+    panel.emptyText:SetShown(count == 0)
+    panel.emptyHint:SetShown(count == 0)
+    if count == 0 then
+        UpdateEmptySize()
+        return
+    end
     local labels = ns.db.menuLabels
     local isNameOnly = labels == "names"
     local size = isNameOnly and NAME_ROW_HEIGHT or ns.db.launcher.buttonSize
@@ -339,7 +374,10 @@ function Menu.IsOpen()
 end
 
 function Menu.Open()
+    -- A hand-made button its addon showed since the last scan comes in too.
+    ns.Scan.RunIfStale()
     isOpen = true
+    escapeCatcher:Show()
     UpdateButtons(true)
     ns.Alert.OnMenuOpened()
     ns.Favorites.Wake()
@@ -352,6 +390,7 @@ function Menu.Close(keepSettings)
         return
     end
     isOpen = false
+    escapeCatcher:Hide()
     if not keepSettings then
         ns.Settings.Hide()
     end
@@ -379,6 +418,8 @@ function Menu.Reset(alwaysOpen, callback)
     animation = nil
     holder:SetScript("OnUpdate", nil)
     onProgress = callback
+    -- After the state above: hiding it doesn't close the menu again (see Setup).
+    escapeCatcher:Hide()
 end
 
 -- Sizes the menu for the buttons it shows, without placing them (for the style to place it).
@@ -386,9 +427,12 @@ function Menu.Measure()
     UpdateSize(ns.Favorites.GetMenuButtons())
 end
 
--- Redraws after the buttons or settings changed (the border colour too).
+-- Redraws after the buttons or settings changed (the border colour too). Closed, its size is all
+-- the launcher needs (see Measure): the buttons are laid out when it opens (see Open).
 function Menu.Refresh()
-    UpdateButtons(false)
+    if isOpen then
+        UpdateButtons(false)
+    end
     Theme.SetBoxHovered(panel.fill, panel.border, isHovered)
     Draw()
 end
@@ -409,9 +453,26 @@ end
 function Menu.Setup()
     holder = CreateFrame("Frame", nil, UIParent)
     holder:Hide()
-    panel = CreateFrame("Frame", nil, holder)
+    -- Escape hides every shown frame in UISpecialFrames (an addon's dropdown closes first), the
+    -- settings beside the menu too.
+    escapeCatcher = CreateFrame("Frame", "SatelliteMenuEscape", UIParent)
+    escapeCatcher:Hide()
+    escapeCatcher:SetScript("OnHide", function()
+        if isOpen then
+            Menu.Close()
+        end
+    end)
+    tinsert(UISpecialFrames, escapeCatcher:GetName())
+    panel = CreateFrame("Frame", nil, holder) --[[@as SatelliteMenuPanel]]
     panel:EnableMouse(true)
     panel.fill, panel.border = Theme.AddBox(panel, Theme.PANEL_FILL, Theme.PANEL_BORDER, Theme.PANEL_RADIUS)
+    -- Shown without buttons (see UpdateEmptySize); the right-click below works for every style.
+    panel.emptyText = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    panel.emptyText:SetPoint("TOP", 0, -PADDING)
+    panel.emptyHint = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    panel.emptyHint:SetPoint("TOP", panel.emptyText, "BOTTOM", 0, -EMPTY_LINE_GAP)
+    panel.emptyHint:SetTextColor(GREEN_FONT_COLOR:GetRGB())
+    panel.emptyHint:SetText(ns.L["Right-click for settings."])
     panel:SetScript("OnMouseUp", function(self, mouseButton)
         if mouseButton == "RightButton" and self:IsMouseOver() then
             ns.Settings.Toggle()

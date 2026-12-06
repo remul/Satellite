@@ -245,6 +245,32 @@ function Compass.SetSide(newSide)
     end
 end
 
+-- What the pieces were last built for: the compass's art and size, the minimap's size, middle and
+-- scale against the compass, and the side. The launcher redraws after every change of the
+-- buttons; the pieces are only built again when one of these changed.
+local builtFor = {}
+
+-- Whether the pieces are built for the compass as it is now; if not, remembers it as it is now,
+-- for the Build that follows.
+local function IsBuiltFor(compass)
+    local art = compass:GetAtlas() or compass:GetTexture()
+    local width, height = compass:GetSize()
+    local left, top = compass:GetLeft(), compass:GetTop()
+    local minimapWidth = Minimap:GetWidth()
+    local minimapX, minimapY = Minimap:GetCenter()
+    local scale = Minimap:GetEffectiveScale() / compass:GetEffectiveScale()
+    local built = builtFor
+    if built.art == art and built.width == width and built.height == height and built.left == left
+        and built.top == top and built.minimapWidth == minimapWidth and built.minimapX == minimapX
+        and built.minimapY == minimapY and built.scale == scale and built.side == side then
+        return true
+    end
+    built.art, built.width, built.height, built.left, built.top = art, width, height, left, top
+    built.minimapWidth, built.minimapX, built.minimapY, built.scale, built.side = minimapWidth, minimapX,
+        minimapY, scale, side
+    return false
+end
+
 -- Takes the arrow off or puts it back, as the settings say. Called again when the minimap's
 -- size changes.
 function Compass.Update()
@@ -257,7 +283,10 @@ function Compass.Update()
         originalColor = { compass:GetVertexColor() }
         originalAlpha = compass:GetAlpha()
     end
-    isReplaced = canReplace and Build(compass)
+    -- Built already for the compass as it is: kept. IsBuiltFor runs first either way, so it
+    -- remembers the compass the Build below is for.
+    local isBuilt = canReplace and IsBuiltFor(compass) and wasReplaced
+    isReplaced = canReplace and (isBuilt or Build(compass))
     holder:SetShown(isReplaced and compass:IsShown())
     -- Its alpha only changes when it's taken off or put back, so other addons (minimap skins)
     -- can set it otherwise.

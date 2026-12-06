@@ -126,8 +126,37 @@ function LauncherButton.RefreshIcon(key)
     end
 end
 
+-- Space between a menu button's tooltip and the menu.
+local TOOLTIP_GAP = 6
+
+-- Takes the tooltip for self and places it: a favorite's beside it toward the middle of the
+-- screen, as the launcher's; a menu button's level with it, above the menu (below it, for a menu
+-- in the screen's top half), so it covers none of the other buttons.
+local function AnchorTooltip(self)
+    if self.isFavorite then
+        ns.Launcher.AnchorTooltip(self)
+        return
+    end
+    local menu = self:GetParent()
+    local menuLeft, selfLeft = menu:GetLeft(), self:GetLeft()
+    local _, menuY = menu:GetCenter()
+    if not (menuLeft and selfLeft and menuY) then
+        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+        return
+    end
+    GameTooltip:SetOwner(self, "ANCHOR_NONE")
+    -- In the tooltip's units, as SetPoint takes them.
+    local scale = menu:GetEffectiveScale()
+    local x = (selfLeft - menuLeft) * scale / GameTooltip:GetEffectiveScale()
+    if menuY * scale < UIParent:GetHeight() * UIParent:GetEffectiveScale() / 2 then
+        GameTooltip:SetPoint("BOTTOMLEFT", menu, "TOPLEFT", x, TOOLTIP_GAP)
+    else
+        GameTooltip:SetPoint("TOPLEFT", menu, "BOTTOMLEFT", x, -TOOLTIP_GAP)
+    end
+end
+
 local function ShowSimpleTooltip(self, extraLine)
-    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+    AnchorTooltip(self)
     GameTooltip_SetTitle(GameTooltip, self.button.label)
     if extraLine then
         GameTooltip_AddNormalLine(GameTooltip, extraLine)
@@ -140,7 +169,7 @@ local function OnEnter(self)
     if button.source == "ldb" then
         local dataObject = button.dataObject
         if dataObject.OnTooltipShow then
-            GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+            AnchorTooltip(self)
             dataObject.OnTooltipShow(GameTooltip)
             GameTooltip:Show()
         elseif dataObject.OnEnter then
@@ -152,7 +181,7 @@ local function OnEnter(self)
         button.entry.funcOnEnter(self)
     elseif button.source == "blizzard" then
         -- As Blizzard's own button shows it: the title in white, the description below.
-        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+        AnchorTooltip(self)
         GameTooltip:SetText(button.label, 1, 1, 1)
         if button.description then
             GameTooltip:AddLine(button.description, nil, nil, nil, true)

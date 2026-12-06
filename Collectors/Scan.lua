@@ -5,7 +5,7 @@ local addonName, ns = ...
 -- Blizzard's own frames and, with addons like TomTom, HandyNotes or GatherMate, hundreds of map
 -- pins; the checks below keep those out, and frames that can never be a button are skipped at
 -- once next time. It runs a few times after login and after an addon loads later on (see Setup),
--- and when asked (/satellite list and /satellite scan).
+-- when the menu opens (see RunIfStale), and when asked (/satellite list and /satellite scan).
 local Scan = {}
 ns.Scan = Scan
 
@@ -135,8 +135,12 @@ local function ScanChildren(parent)
     end
 end
 
+-- When the last scan ran (GetTime()).
+local lastRunTime = 0
+
 -- Checks the minimap's frames for buttons. Returns what it did (see stats).
 function Scan.Run()
+    lastRunTime = GetTime()
     stats.checked, stats.skipped, stats.found = 0, 0, 0
     local start = debugprofilestop()
     ScanChildren(Minimap)
@@ -149,6 +153,17 @@ function Scan.Run()
             stats.checked, stats.skipped, stats.found, stats.milliseconds))
     end
     return stats
+end
+
+-- Some addons show their button only after a while (a setting, a zone), with no addon loading
+-- after: the menu opening looks again, at most this often. Known frames are skipped, so it's
+-- quick; a button found shows in the menu a frame later (see Buttons.NotifyChanged).
+local OPEN_SCAN_INTERVAL = 5
+
+function Scan.RunIfStale()
+    if GetTime() - lastRunTime >= OPEN_SCAN_INTERVAL then
+        Scan.Run()
+    end
 end
 
 -- Debug command: scans now and prints how long it took.
