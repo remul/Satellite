@@ -12,8 +12,9 @@ local function Register(key, varType, label, default)
     return Settings.RegisterAddOnSetting(category, "Satellite_" .. key, key, ns.db, varType, label, default)
 end
 
-local function AddCheckbox(key, label, tooltip, default, onChanged)
-    local setting = Register(key, Settings.VarType.Boolean, label, default or false)
+-- A checkbox for ns.db[key], with its default from Core's.
+local function AddCheckbox(key, label, tooltip, onChanged)
+    local setting = Register(key, Settings.VarType.Boolean, label, ns.DEFAULTS[key])
     Settings.CreateCheckbox(category, setting, tooltip)
     if onChanged then
         setting:SetValueChangedCallback(onChanged)
@@ -34,16 +35,16 @@ function Options:Setup()
     end
     AddSection(L["Buttons"])
     AddCheckbox("hideMinimapButtons", L["Hide the addons' own minimap buttons"],
-        L["Satellite shows these buttons in its menu, so the minimap stays clear."], true, OnButtonsChanged)
+        L["Satellite shows these buttons in its menu, so the minimap stays clear."], OnButtonsChanged)
     AddCheckbox("collectHandmadeButtons", L["Collect hand-made minimap buttons"],
         L["Buttons that addons make without the usual library. Satellite moves them into its menu, where they work as before. Only while the addons' own minimap buttons are hidden."],
-        true, OnButtonsChanged)
+        OnButtonsChanged)
     AddCheckbox("showWithoutMinimapButton", L["Show addons without a minimap button"],
         L["Addons that are only in the addon compartment, or only show in broker displays, appear in the menu too."],
-        false, OnButtonsChanged)
+        OnButtonsChanged)
     AddCheckbox("includeExpansionButton", L["Include Blizzard's expansion button"],
         L["The landing page's button (order hall, covenant sanctum, Omnium Folio...) goes in the menu too."],
-        false, OnButtonsChanged)
+        OnButtonsChanged)
 
     -- The launcher's look and place have their own panel beside the menu (see Launcher/Settings.lua).
     AddSection(L["Launcher"])

@@ -46,7 +46,7 @@ features, never for a version.
 - Check in Forever: which image symbols it offers (no hero talents; specs?), the compass arrow on
   its minimap art (`COMPASS_TIP_SHARE`, `COMPASS_HALF_HEIGHT_SHARE`), the settings panel and the
   Buttons list, and the addons there.
-- Then release with 16001 in the TOC, so CurseForge lists Satellite for Forever.
+- Check that CurseForge lists Satellite for Forever (16001 has been in the TOC since 0.7.0).
 
 ## Buttons
 

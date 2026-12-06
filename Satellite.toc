@@ -2,11 +2,13 @@
 ## Title: Satellite
 ## Notes: Gathers the minimap buttons of your addons into one launcher.
 ## Author: Remul
-## Version: 0.9.0
+## Version: 0.9.1
 ## SavedVariables: SatelliteDB
 ## SavedVariablesPerCharacter: SatelliteCharacterDB
 ## IconTexture: Interface\AddOns\Satellite\Media\Icon
 ## AddonCompartmentFunc: Satellite_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: Satellite_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: Satellite_OnAddonCompartmentLeave
 ## Category-enUS: Minimap
 ## Category-deDE: Minikarte
 ## Category-esES: Minimapa

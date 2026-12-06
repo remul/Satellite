@@ -14,7 +14,8 @@ local Theme = ns.Theme
 -- texture, its part of the texture (left, right, top, bottom; the texture is square) and its
 -- height as a share of the button's (its smaller side), so it stays inside any launcher's border
 -- even grown; LOGO_GROWTH is how much bigger it gets spread.
-local PRISMA_GUILD = "Prisma"
+-- Antonidas in Europe (GetCurrentRegion: 3); the US has a realm of that name too.
+local PRISMA_GUILD, PRISMA_REALM, PRISMA_REGION = "Prisma", "Antonidas", 3
 local LOGOS = {
     satellite = {
         texture = ns.MEDIA .. "SatelliteLogo", orbiter = ns.MEDIA .. "SatelliteLogoButtons",
@@ -47,9 +48,16 @@ local SPEC_IMAGE = { trim = 0.07 }
 local EMBLEM_IMAGE = { trim = 0.12 }
 local ROUND_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 
--- Whether the player's character is in the guild Prisma (not known for a moment after login).
+-- Whether the player's character is in the guild Prisma on Antonidas, Europe (not known for a
+-- moment after login). Characters from other realms can be in it: the guild's realm is asked,
+-- which is nil when it's the character's own. A client without GetCurrentRegion is taken at its
+-- realm.
 function IconStack.IsInPrisma()
-    return GetGuildInfo("player") == PRISMA_GUILD
+    local name, _, _, realm = GetGuildInfo("player")
+    if name ~= PRISMA_GUILD or (realm or GetNormalizedRealmName()) ~= PRISMA_REALM then
+        return false
+    end
+    return not GetCurrentRegion or GetCurrentRegion() == PRISMA_REGION
 end
 
 -- An image from texture's part (left, right, top, bottom), sized and trimmed as kind says. aspect

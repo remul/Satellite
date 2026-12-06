@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1
+
+- **Satellite in the addon compartment**: a click there opens or closes the menu, a right-click
+  opens the settings beside it, as on the launcher; and it has a tooltip saying so.
+
 ## 0.9.0
 
 - **Escape closes the menu**, and the settings beside it, like Blizzard's windows.

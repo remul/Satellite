@@ -102,6 +102,9 @@ local DEFAULTS = {
 
 -- Saved settings that Satellite no longer uses go: keys that aren't in DEFAULTS, and places of
 -- launchers that don't keep their own (the circle and square share "shape").
+-- Also for the defaults Blizzard's Options show (see UI/Options.lua).
+ns.DEFAULTS = DEFAULTS
+
 local POSITION_KEYS = { satellite = true, shape = true, alwaysOpen = true }
 
 local function RemoveUnused(db)
@@ -306,9 +309,32 @@ end
 
 ns:RegisterEvent("ADDON_LOADED")
 
--- Global so the TOC's AddonCompartmentFunc can find it.
-_G.Satellite_OnAddonCompartmentClick = function()
-    ns.Options:Open()
+-- Satellite's own entry in Blizzard's addon compartment (see the TOC; global so it can find them),
+-- a way to the launcher wherever it is: a click opens or closes the menu (with the menu always
+-- open, the settings), a right-click the settings, as on the launcher. The compartment gives the
+-- mouse button as menu input ({ buttonName }), or as the button's name in older clients. The
+-- menu opens without the launcher's hover watching (see Launcher.Toggle): it would close it at
+-- once when it closes as the mouse leaves, the mouse being on the compartment.
+_G.Satellite_OnAddonCompartmentClick = function(_, input)
+    local mouseButton = type(input) == "table" and input.buttonName or input
+    if mouseButton == "RightButton" or ns.Launcher.GetStyle().alwaysOpen then
+        ns.Settings.Toggle()
+    else
+        ns.Menu.Toggle()
+    end
+end
+
+-- The entry's tooltip, as the launcher's says; menuButton is the compartment's line for it.
+_G.Satellite_OnAddonCompartmentEnter = function(_, menuButton)
+    GameTooltip:SetOwner(type(menuButton) == "table" and menuButton or AddonCompartmentFrame, "ANCHOR_LEFT")
+    GameTooltip_SetTitle(GameTooltip, ns.TITLE)
+    GameTooltip_AddNormalLine(GameTooltip, L["Click to show your addon buttons."])
+    GameTooltip_AddInstructionLine(GameTooltip, L["Right-click for settings."])
+    GameTooltip:Show()
+end
+
+_G.Satellite_OnAddonCompartmentLeave = function()
+    GameTooltip:Hide()
 end
 
 -- Slash commands

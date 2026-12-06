@@ -11,8 +11,9 @@ Satellite's logo on your minimap's ring to open its menu; hover it, and the logo
 
 ## Settings
 
-**Beside the menu**: right-click the launcher, or the menu's background (with the menu always
-open). The menu stays open while you change things, so you see them at once.
+**Beside the menu**: right-click the launcher, the menu's background (with the menu always
+open), or Satellite in the addon compartment (a click there opens the menu). The menu stays open
+while you change things, so you see them at once.
 
 - **Launcher** tab:
   - The style: a round button on the minimap's ring (drag it around the ring), the
