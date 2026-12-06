@@ -157,9 +157,12 @@ local function CreateCheckbox(label, getValue, setValue, help)
     row.check = CreateFrame("CheckButton", nil, row, "UICheckButtonTemplate")
     row.check:SetSize(26, 26)
     row.check:SetPoint("LEFT")
+    -- A set width, not a second anchor on the right: that one pins the text's height too, which
+    -- cut long labels short instead of wrapping them.
+    local textWidth = COLUMN_WIDTH - 26 - 4
     row.label = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     row.label:SetPoint("LEFT", row.check, "RIGHT", 4, 0)
-    row.label:SetPoint("RIGHT")
+    row.label:SetWidth(textWidth)
     row.label:SetJustifyH("LEFT")
     row.label:SetText(label)
     if help then
@@ -168,10 +171,9 @@ local function CreateCheckbox(label, getValue, setValue, help)
         row.check:SetPoint("TOPLEFT")
         row.label:ClearAllPoints()
         row.label:SetPoint("TOPLEFT", row.check, "TOPRIGHT", 4, -6)
-        row.label:SetPoint("RIGHT")
         row.help = row:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
         row.help:SetPoint("TOPLEFT", row.label, "BOTTOMLEFT", 0, -3)
-        row.help:SetPoint("RIGHT")
+        row.help:SetWidth(textWidth)
         row.help:SetJustifyH("LEFT")
         row.help:SetText(help)
     end
