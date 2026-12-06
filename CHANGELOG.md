@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0
 
 - **Escape closes the menu**, and the settings beside it, like Blizzard's windows.
 - **An empty menu says so**: "No buttons found yet." or, when all are hidden, favourites or left
